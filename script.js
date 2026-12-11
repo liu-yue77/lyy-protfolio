@@ -6,29 +6,13 @@ const toTop = document.getElementById('toTop');
 const menuBtn = document.getElementById('menuBtn');
 const nav = document.getElementById('nav');
 const introVoice = document.getElementById('introVoice');
+const heroCta = document.querySelector('.hero-cta');
 
 let voiceOn = false;
-let autoBound = false;
 
 function updateSoundButton() {
   soundBtn.setAttribute('aria-pressed', String(voiceOn));
   soundLabel.textContent = voiceOn ? '重播问候语' : '播放问候语';
-}
-
-function bindFirstInteraction() {
-  if (autoBound) return;
-  autoBound = true;
-  const kick = () => {
-    introVoice.volume = 1;
-    introVoice.currentTime = 0;
-    introVoice.play().then(() => {
-      voiceOn = true;
-      updateSoundButton();
-    }).catch(() => {});
-  };
-  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-    document.addEventListener(evt, kick, { once: true, passive: true });
-  });
 }
 
 function playIntroVoice() {
@@ -40,7 +24,6 @@ function playIntroVoice() {
   }).catch(() => {
     voiceOn = false;
     updateSoundButton();
-    bindFirstInteraction();
   });
 }
 
@@ -49,15 +32,19 @@ soundBtn.addEventListener('click', (e) => {
   playIntroVoice();
 });
 
+/* 点击 "Explore my work" 按钮播放 hello, I'm Eleri（保留跳转到 About 的锚点行为） */
+if (heroCta) {
+  heroCta.addEventListener('click', () => {
+    playIntroVoice();
+  });
+}
+
 introVoice.addEventListener('ended', () => {
   voiceOn = false;
   updateSoundButton();
 });
 
 video.play().catch(() => {});
-
-/* 打开/点进页面即播放问候语；若被浏览器自动播放策略拦截，则在首次交互时补播 */
-playIntroVoice();
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
